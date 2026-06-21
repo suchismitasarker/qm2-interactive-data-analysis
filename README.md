@@ -1,4 +1,6 @@
 # CHESS ID4B / QM2 — Data Analysis App Documentation
+https://suchismitasarker.github.io/qm2-interactive-data-analysis/
+
 
 A self-contained static documentation site for the QM2 (ID4B) Quantum Materials beamline
 Data Analysis web application (`app_updated.py`). It is plain HTML/CSS/JS with **no build step**,
