@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Overview — QM2 (ID4B) Data Analysis App</title>
+<meta name="description" content="Documentation for the CHESS ID4B / QM2 Quantum Materials beamline Data Analysis web application.">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+
+<header class="site-header">
+  <button class="menu-toggle" id="menuToggle" aria-label="Toggle navigation">☰</button>
+  <a class="brand" href="index.html">
+    <span class="brand-mark">⬡</span>
+    <span>CHESS&nbsp;ID4B&nbsp;·&nbsp;QM2 <span class="brand-sub">Data Analysis App</span></span>
+  </a>
+  <div class="header-spacer"></div>
+  <div class="doc-search">
+    <input type="text" id="searchInput" placeholder="Search the docs…" autocomplete="off" spellcheck="false">
+    <div class="search-results" id="searchResults"></div>
+  </div>
+  <a class="header-link" href="api-reference.html">Reference</a>
+  <button class="theme-toggle" id="themeToggle" aria-label="Toggle dark mode">🌙</button>
+</header>
+
+<div class="scrim"></div>
+
+<div class="layout">
+
+  <!-- ============ SIDEBAR ============ -->
+  <aside class="sidebar">
+    <span class="version-pill">Quantum Materials Beamline</span>
+    <nav class="nav-group">
+      <div class="nav-caption">Getting Started</div>
+      <ul>
+        <li><a href="index.html">Overview</a></li>
+        <li><a href="getting-started.html">Installation &amp; Setup</a></li>
+      </ul>
+    </nav>
+    <nav class="nav-group">
+      <div class="nav-caption">User Guide</div>
+      <ul>
+        <li><a href="user-guide.html">Feature Walkthrough</a>
+          <ul>
+            <li><a href="user-guide.html#powder-average">Powder Average</a></li>
+            <li><a href="user-guide.html#nxrefine-slice-viewer">NxRefine Slice Viewer</a></li>
+            <li><a href="user-guide.html#linecut-order-parameter">Linecut &amp; Order Parameter</a></li>
+            <li><a href="user-guide.html#lattice-analysis">Lattice Analysis</a></li>
+            <li><a href="user-guide.html#pyfai-integration">pyFAI Integration</a></li>
+            <li><a href="user-guide.html#sample-search">Sample Search</a></li>
+          </ul>
+        </li>
+        <li><a href="publication-report.html">Publication Report</a></li>
+      </ul>
+    </nav>
+    <nav class="nav-group">
+      <div class="nav-caption">Reference</div>
+      <ul>
+        <li><a href="api-reference.html">API / Routes</a></li>
+        <li><a href="deployment.html">Deployment &amp; Publishing</a></li>
+      </ul>
+    </nav>
+  </aside>
+
+  <!-- ============ CONTENT ============ -->
+  <main class="content">
+    <div class="breadcrumbs"><a href="index.html">Home</a> / Overview</div>
+
+    <h1>QM2 (ID4B) Data Analysis App</h1>
+    <p class="lede">A browser-based, single-file Flask application for real-time analysis and
+    visualization of synchrotron diffraction data at the <strong>Quantum Materials beamline
+    (QM2 / ID4B)</strong> of the Cornell High Energy Synchrotron Source (CHESS).</p>
+
+    <p>The app — <code>app_updated.py</code> — bundles every tool a beamline user needs into one
+    modern web interface: powder-pattern averaging, reciprocal-space slice viewing, 1D linecut
+    extraction with multi-temperature order-parameter fitting, lattice-parameter analysis,
+    pyFAI azimuthal integration, and an automated publication-quality PDF report generator.
+    All HTML, CSS, JavaScript, and Python logic live in a single file and render directly in
+    the browser — no separate front-end build, database, or static asset server is required.</p>
+
+    <div class="admonition note">
+      <div class="adm-title">📓 Where to start</div>
+      <p>New here? Read <a href="getting-started.html">Installation &amp; Setup</a> to get the
+      server running, then follow the <a href="user-guide.html">Feature Walkthrough</a> for a
+      tour of each analysis tool.</p>
+    </div>
+
+    <h2>What you can do</h2>
+    <div class="card-grid">
+      <div class="feature-card">
+        <div class="fc-icon">📂</div>
+        <h3>Powder Average</h3>
+        <p>Plot the averaged radial sum of <code>.nxs</code> files and overlay temperature series.</p>
+        <a href="user-guide.html#powder-average">Open guide →</a>
+      </div>
+      <div class="feature-card">
+        <div class="fc-icon">🔬</div>
+        <h3>NxRefine Slices</h3>
+        <p>View reciprocal-space slices from one or several files, plus fast thin-film slabs.</p>
+        <a href="user-guide.html#nxrefine-slice-viewer">Open guide →</a>
+      </div>
+      <div class="feature-card">
+        <div class="fc-icon">📈</div>
+        <h3>Linecut &amp; Order Parameter</h3>
+        <p>Extract 1D cuts, fit Gaussian + linear peaks across temperature, and track <em>T<sub>c</sub></em>.</p>
+        <a href="user-guide.html#linecut-order-parameter">Open guide →</a>
+      </div>
+      <div class="feature-card">
+        <div class="fc-icon">📐</div>
+        <h3>Lattice Analysis</h3>
+        <p>Track lattice parameters and peak positions versus temperature.</p>
+        <a href="user-guide.html#lattice-analysis">Open guide →</a>
+      </div>
+      <div class="feature-card">
+        <div class="fc-icon">⚡</div>
+        <h3>pyFAI Integration</h3>
+        <p>Single-image or batch azimuthal integration of detector frames using a PONI file.</p>
+        <a href="user-guide.html#pyfai-integration">Open guide →</a>
+      </div>
+      <div class="feature-card">
+        <div class="fc-icon">⚗️</div>
+        <h3>Sample Search</h3>
+        <p>Locate samples and scans across the experiment directory tree.</p>
+        <a href="user-guide.html#sample-search">Open guide →</a>
+      </div>
+      <div class="feature-card">
+        <div class="fc-icon">📄</div>
+        <h3>Publication Report</h3>
+        <p>Generate a 5-page, publication-ready PDF summary of an order-parameter study.</p>
+        <a href="publication-report.html">Open guide →</a>
+      </div>
+    </div>
+
+    <h2>The analysis workflow</h2>
+    <p>Most studies follow the same path through the app, from raw NeXus volumes to a finished
+    report:</p>
+    <div class="flow">
+      <span class="node">Browse .nxs folders</span>
+      <span class="arrow">→</span>
+      <span class="node">NxRefine slice / configure ROI</span>
+      <span class="arrow">→</span>
+      <span class="node">1D Linecut</span>
+      <span class="arrow">→</span>
+      <span class="node">Order-parameter fit</span>
+      <span class="arrow">→</span>
+      <span class="node">Publication PDF</span>
+    </div>
+    <p>Each step exports CSV data, and every plot can be downloaded as a PNG, so results can be
+    carried into other tools at any stage.</p>
+
+    <h2>Key facts</h2>
+    <table class="docs">
+      <thead><tr><th>Property</th><th>Value</th></tr></thead>
+      <tbody>
+        <tr><td>Beamline</td><td>QM2 / ID4B, CHESS (Cornell High Energy Synchrotron Source)</td></tr>
+        <tr><td>Detector</td><td>Pilatus 6M</td></tr>
+        <tr><td>Application</td><td>Single-file Flask app (<code>app_updated.py</code>)</td></tr>
+        <tr><td>Input data</td><td>NeXus / HDF5 reciprocal-space volumes (<code>.nxs</code>)</td></tr>
+        <tr><td>Default URL</td><td><code>http://localhost:5000</code></td></tr>
+        <tr><td>Rendering</td><td>matplotlib &amp; Plotly figures embedded in the page (in-memory, base64)</td></tr>
+        <tr><td>Outputs</td><td>Interactive plots, CSV exports, PNG downloads, multi-page PDF report</td></tr>
+      </tbody>
+    </table>
+
+    <h2>How the app is built</h2>
+    <p>The application is a <strong>single Python file</strong> that uses Flask's
+    <code>render_template_string</code> to serve a polished UI with a dark/light theme.
+    Reciprocal-space data is read from NeXus/HDF5 files through <code>nexusformat</code> using
+    lazy slab indexing, so even very large volumes are handled in a memory-safe way. Heavy reads
+    are cached in-process (keyed by file path and modification time) so repeated requests stay
+    fast. Plots are produced with matplotlib (rendered to PNG in memory) and Plotly (interactive),
+    while peak fitting uses <code>lmfit</code> with a Gaussian + linear model. The publication
+    report is assembled with matplotlib's <code>PdfPages</code> from a cached JSON payload, so it
+    never needs to re-read the raw data files.</p>
+
+    <div class="admonition tip">
+      <div class="adm-title">💡 Tip</div>
+      <p>The same conventions used throughout the app — axis labels in reciprocal-lattice units
+      (r.l.u.), <code>Qh / Qk / Ql</code> naming, and CHESS carnelian accents — carry through to the
+      generated PDF report, so figures look consistent from screen to publication.</p>
+    </div>
+
+    <div class="page-nav">
+      <span></span>
+      <a class="next" href="getting-started.html">
+        <div class="pn-dir">Next</div>
+        <div class="pn-title">Installation &amp; Setup →</div>
+      </a>
+    </div>
+
+    <div class="doc-footer">
+      CHESS ID4B / QM2 Data Analysis App documentation. Internal beamline tool —
+      contact beamline staff before redistributing.
+    </div>
+  </main>
+
+  <!-- ============ RIGHT TOC ============ -->
+  <aside class="toc" id="toc"><div class="toc-title">On this page</div></aside>
+
+</div>
+
+<script src="assets/search-index.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

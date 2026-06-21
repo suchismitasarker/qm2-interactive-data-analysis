@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>API / Routes Reference — QM2 (ID4B) Data Analysis App</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+
+<header class="site-header">
+  <button class="menu-toggle" id="menuToggle" aria-label="Toggle navigation">☰</button>
+  <a class="brand" href="index.html">
+    <span class="brand-mark">⬡</span>
+    <span>CHESS&nbsp;ID4B&nbsp;·&nbsp;QM2 <span class="brand-sub">Data Analysis App</span></span>
+  </a>
+  <div class="header-spacer"></div>
+  <div class="doc-search">
+    <input type="text" id="searchInput" placeholder="Search the docs…" autocomplete="off" spellcheck="false">
+    <div class="search-results" id="searchResults"></div>
+  </div>
+  <a class="header-link" href="api-reference.html">Reference</a>
+  <button class="theme-toggle" id="themeToggle" aria-label="Toggle dark mode">🌙</button>
+</header>
+
+<div class="scrim"></div>
+
+<div class="layout">
+  <aside class="sidebar">
+    <span class="version-pill">Quantum Materials Beamline</span>
+    <nav class="nav-group">
+      <div class="nav-caption">Getting Started</div>
+      <ul>
+        <li><a href="index.html">Overview</a></li>
+        <li><a href="getting-started.html">Installation &amp; Setup</a></li>
+      </ul>
+    </nav>
+    <nav class="nav-group">
+      <div class="nav-caption">User Guide</div>
+      <ul>
+        <li><a href="user-guide.html">Feature Walkthrough</a>
+          <ul>
+            <li><a href="user-guide.html#powder-average">Powder Average</a></li>
+            <li><a href="user-guide.html#nxrefine-slice-viewer">NxRefine Slice Viewer</a></li>
+            <li><a href="user-guide.html#linecut-order-parameter">Linecut &amp; Order Parameter</a></li>
+            <li><a href="user-guide.html#lattice-analysis">Lattice Analysis</a></li>
+            <li><a href="user-guide.html#pyfai-integration">pyFAI Integration</a></li>
+            <li><a href="user-guide.html#sample-search">Sample Search</a></li>
+          </ul>
+        </li>
+        <li><a href="publication-report.html">Publication Report</a></li>
+      </ul>
+    </nav>
+    <nav class="nav-group">
+      <div class="nav-caption">Reference</div>
+      <ul>
+        <li><a href="api-reference.html">API / Routes</a></li>
+        <li><a href="deployment.html">Deployment &amp; Publishing</a></li>
+      </ul>
+    </nav>
+  </aside>
+
+  <main class="content">
+    <div class="breadcrumbs"><a href="index.html">Home</a> / API / Routes Reference</div>
+
+    <h1>API / Routes Reference</h1>
+    <p class="lede">Every HTTP endpoint exposed by <code>app_updated.py</code>, grouped by feature
+    area. Most pages accept both <span class="method get">GET</span> (render the form) and
+    <span class="method post">POST</span> (run the analysis); export endpoints return file
+    downloads.</p>
+
+    <h2>Home &amp; navigation</h2>
+    <table class="docs">
+      <thead><tr><th>Route</th><th>Method</th><th>Description</th></tr></thead>
+      <tbody>
+        <tr><td><code>/</code></td><td><span class="method get">GET</span></td><td>Welcome / landing page.</td></tr>
+        <tr><td><code>/browse</code></td><td><span class="method get">GET</span></td><td>Directory browser for the experiment tree.</td></tr>
+        <tr><td><code>/help</code></td><td><span class="method get">GET</span></td><td>In-app help / documentation page.</td></tr>
+      </tbody>
+    </table>
+
+    <h2>Powder average</h2>
+    <table class="docs">
+      <thead><tr><th>Route</th><th>Method</th><th>Description</th></tr></thead>
+      <tbody>
+        <tr><td><code>/analyze_file</code></td><td><span class="method get">GET</span></td><td>Single-file powder plot page.</td></tr>
+        <tr><td><code>/plot</code></td><td><span class="method post">POST</span></td><td>Render the averaged radial sum.</td></tr>
+        <tr><td><code>/export_csv</code></td><td><span class="method post">POST</span></td><td>Download averaged data as CSV.</td></tr>
+        <tr><td><code>/select_temps</code></td><td><span class="method get">GET</span></td><td>Temperature-file selector.</td></tr>
+        <tr><td><code>/plot_temp</code></td><td><span class="method post">POST</span></td><td>Temperature overlay plot.</td></tr>
+        <tr><td><code>/export_temp_csv</code></td><td><span class="method post">POST</span></td><td>Download overlay data as CSV.</td></tr>
+        <tr><td><code>/export_roi_csv</code></td><td><span class="method post">POST</span></td><td>Download ROI integrated-intensity vs T as CSV.</td></tr>
+      </tbody>
+    </table>
+
+    <h2>Folder comparison (NxProcess)</h2>
+    <table class="docs">
+      <thead><tr><th>Route</th><th>Method</th><th>Description</th></tr></thead>
+      <tbody>
+        <tr><td><code>/nxprocess</code></td><td><span class="method get">GET</span></td><td>NxProcess folder-comparison page.</td></tr>
+        <tr><td><code>/choose_folder_A</code></td><td><span class="method get">GET</span></td><td>Select folder A.</td></tr>
+        <tr><td><code>/choose_folder_B</code></td><td><span class="method get">GET</span> <span class="method post">POST</span></td><td>Select folder B.</td></tr>
+        <tr><td><code>/choose_temps_compare</code></td><td><span class="method post">POST</span></td><td>Pick files from each folder.</td></tr>
+        <tr><td><code>/plot_temp_compare</code></td><td><span class="method post">POST</span></td><td>Render the comparison overlay.</td></tr>
+        <tr><td><code>/export_compare_csv</code></td><td><span class="method post">POST</span></td><td>Download comparison data as CSV.</td></tr>
+      </tbody>
+    </table>
+
+    <h2>NxRefine slices</h2>
+    <table class="docs">
+      <thead><tr><th>Route</th><th>Method</th><th>Description</th></tr></thead>
+      <tbody>
+        <tr><td><code>/slices</code></td><td><span class="method get">GET</span> <span class="method post">POST</span></td><td>NxRefine slice viewer (Single / Compare / Multiple tabs).</td></tr>
+        <tr><td><code>/slices/thinfilm</code></td><td><span class="method post">POST</span></td><td>Fast thin-film slab generation.</td></tr>
+      </tbody>
+    </table>
+
+    <h2>Order parameter &amp; lattice</h2>
+    <table class="docs">
+      <thead><tr><th>Route</th><th>Method</th><th>Description</th></tr></thead>
+      <tbody>
+        <tr><td><code>/slices/orderpar</code></td><td><span class="method post">POST</span></td><td>Multi-temperature order-parameter fit.</td></tr>
+        <tr><td><code>/slices/orderpar/csv</code></td><td><span class="method post">POST</span></td><td>Export order-parameter data as CSV.</td></tr>
+        <tr><td><code>/slices/lattice</code></td><td><span class="method post">POST</span></td><td>Lattice-parameter / peak-position analysis.</td></tr>
+        <tr><td><code>/slices/lattice/csv</code></td><td><span class="method post">POST</span></td><td>Export lattice data as CSV.</td></tr>
+      </tbody>
+    </table>
+
+    <h2>1D linecut &amp; report</h2>
+    <table class="docs">
+      <thead><tr><th>Route</th><th>Method</th><th>Description</th></tr></thead>
+      <tbody>
+        <tr><td><code>/slices/linecut</code></td><td><span class="method get">GET</span> <span class="method post">POST</span></td><td>1D linecut tool (single &amp; multi-temperature).</td></tr>
+        <tr><td><code>/slices/linecut/csv</code></td><td><span class="method post">POST</span></td><td>Download the linecut profile as CSV.</td></tr>
+        <tr><td><code>/slices/linecut/fitcsv</code></td><td><span class="method post">POST</span></td><td>Download the per-temperature fit table as CSV.</td></tr>
+        <tr><td><code>/slices/linecut/heatmapcsv</code></td><td><span class="method post">POST</span></td><td>Download the temperature-vs-Q heatmap as CSV.</td></tr>
+        <tr><td><code>/slices/linecut/plcsv</code></td><td><span class="method post">POST</span></td><td>Download the power-law fit data as CSV.</td></tr>
+        <tr><td><code>/slices/linecut/plscancsv</code></td><td><span class="method post">POST</span></td><td>Download the power-law T<sub>c</sub>-scan data as CSV.</td></tr>
+        <tr><td><code>/slices/linecut/pubpdf</code></td><td><span class="method post">POST</span></td><td>Generate the 5-page publication PDF report.</td></tr>
+      </tbody>
+    </table>
+
+    <h2>pyFAI integration</h2>
+    <table class="docs">
+      <thead><tr><th>Route</th><th>Method</th><th>Description</th></tr></thead>
+      <tbody>
+        <tr><td><code>/pyfai</code></td><td><span class="method get">GET</span></td><td>pyFAI integration page.</td></tr>
+        <tr><td><code>/pyfai/browse</code></td><td><span class="method get">GET</span></td><td>File / folder browser for images, PONI, mask.</td></tr>
+        <tr><td><code>/pyfai/pick</code></td><td><span class="method post">POST</span></td><td>Confirm a picked file / folder.</td></tr>
+        <tr><td><code>/pyfai/run</code></td><td><span class="method post">POST</span></td><td>Run azimuthal integration (single or batch).</td></tr>
+        <tr><td><code>/pyfai/height_one_ajax</code></td><td><span class="method post">POST</span></td><td>AJAX integration of one height-scan frame.</td></tr>
+      </tbody>
+    </table>
+
+    <h2>Sample search</h2>
+    <table class="docs">
+      <thead><tr><th>Route</th><th>Method</th><th>Description</th></tr></thead>
+      <tbody>
+        <tr><td><code>/sample_search</code></td><td><span class="method get">GET</span> <span class="method post">POST</span></td><td>Search for samples and scans in the experiment tree.</td></tr>
+      </tbody>
+    </table>
+
+    <div class="admonition note">
+      <div class="adm-title">📓 Path sandboxing</div>
+      <p>All routes that take a <code>path</code> parameter resolve it with
+      <code>os.path.realpath</code> and reject anything outside the configured <code>ROOT</code>
+      (or <code>PYFAI_IMG_ROOT</code> for detector images), so the browser file pickers cannot
+      escape the experiment data directories.</p>
+    </div>
+
+    <div class="page-nav">
+      <a class="prev" href="publication-report.html">
+        <div class="pn-dir">Previous</div>
+        <div class="pn-title">← Publication Report</div>
+      </a>
+      <a class="next" href="deployment.html">
+        <div class="pn-dir">Next</div>
+        <div class="pn-title">Deployment &amp; Publishing →</div>
+      </a>
+    </div>
+
+    <div class="doc-footer">CHESS ID4B / QM2 Data Analysis App documentation.</div>
+  </main>
+
+  <aside class="toc" id="toc"><div class="toc-title">On this page</div></aside>
+</div>
+
+<script src="assets/search-index.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

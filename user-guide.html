@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Feature Walkthrough — QM2 (ID4B) Data Analysis App</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+
+<header class="site-header">
+  <button class="menu-toggle" id="menuToggle" aria-label="Toggle navigation">☰</button>
+  <a class="brand" href="index.html">
+    <span class="brand-mark">⬡</span>
+    <span>CHESS&nbsp;ID4B&nbsp;·&nbsp;QM2 <span class="brand-sub">Data Analysis App</span></span>
+  </a>
+  <div class="header-spacer"></div>
+  <div class="doc-search">
+    <input type="text" id="searchInput" placeholder="Search the docs…" autocomplete="off" spellcheck="false">
+    <div class="search-results" id="searchResults"></div>
+  </div>
+  <a class="header-link" href="api-reference.html">Reference</a>
+  <button class="theme-toggle" id="themeToggle" aria-label="Toggle dark mode">🌙</button>
+</header>
+
+<div class="scrim"></div>
+
+<div class="layout">
+  <aside class="sidebar">
+    <span class="version-pill">Quantum Materials Beamline</span>
+    <nav class="nav-group">
+      <div class="nav-caption">Getting Started</div>
+      <ul>
+        <li><a href="index.html">Overview</a></li>
+        <li><a href="getting-started.html">Installation &amp; Setup</a></li>
+      </ul>
+    </nav>
+    <nav class="nav-group">
+      <div class="nav-caption">User Guide</div>
+      <ul>
+        <li><a href="user-guide.html">Feature Walkthrough</a>
+          <ul>
+            <li><a href="user-guide.html#powder-average">Powder Average</a></li>
+            <li><a href="user-guide.html#nxrefine-slice-viewer">NxRefine Slice Viewer</a></li>
+            <li><a href="user-guide.html#linecut-order-parameter">Linecut &amp; Order Parameter</a></li>
+            <li><a href="user-guide.html#lattice-analysis">Lattice Analysis</a></li>
+            <li><a href="user-guide.html#pyfai-integration">pyFAI Integration</a></li>
+            <li><a href="user-guide.html#sample-search">Sample Search</a></li>
+          </ul>
+        </li>
+        <li><a href="publication-report.html">Publication Report</a></li>
+      </ul>
+    </nav>
+    <nav class="nav-group">
+      <div class="nav-caption">Reference</div>
+      <ul>
+        <li><a href="api-reference.html">API / Routes</a></li>
+        <li><a href="deployment.html">Deployment &amp; Publishing</a></li>
+      </ul>
+    </nav>
+  </aside>
+
+  <main class="content">
+    <div class="breadcrumbs"><a href="index.html">Home</a> / Feature Walkthrough</div>
+
+    <h1>Feature Walkthrough</h1>
+    <p class="lede">A tour of every analysis tool in the app, in the order you typically use them.
+    Each section maps to an item in the left-hand navigation of the running application.</p>
+
+    <p>The app is organized as a left sidebar with five main destinations — <strong>Welcome</strong>,
+    <strong>Powder Average</strong>, <strong>NxRefine Analysis</strong>, <strong>pyFAI
+    Integration</strong>, and <strong>Sample Search</strong> — plus a <strong>Help / Docs</strong>
+    page. The NxRefine Analysis area further contains slice viewing, 1D linecuts, order-parameter
+    fitting, and lattice analysis. A theme toggle switches between light and dark modes throughout.</p>
+
+    <!-- ========================================================= -->
+    <h2 id="powder-average">Powder Average</h2>
+    <p>The Powder Average tool plots the averaged radial sum from a NeXus file — the mean of the
+    three radial sums, <code>(f1 + f2 + f3) / 3</code>. Use it for a quick look at a single
+    crystal's powder-like profile.</p>
+    <h3>Single-file plot</h3>
+    <ol class="steps">
+      <li>Navigate the experiment directory tree in the file browser and pick a <code>.nxs</code> file.</li>
+      <li>The averaged radial sum is plotted as an interactive Plotly chart of intensity vs
+      <code>Q (Å⁻¹)</code>.</li>
+      <li>Adjust the <strong>X-min / X-max</strong> Q-range to zoom; scroll to zoom and drag to pan
+      on the chart itself.</li>
+      <li>Click <strong>Export CSV</strong> to download the averaged data.</li>
+    </ol>
+    <h3>Temperature-dependent overlays</h3>
+    <p>Select several temperature-encoded files from a folder to overlay their radial sums on one
+    chart, making it easy to follow a peak across a temperature series. You can optionally define a
+    <strong>Q region of interest</strong> to track integrated intensity versus temperature, and
+    export the overlay data as CSV.</p>
+    <h3>Compare two folders (NxProcess)</h3>
+    <p>The comparison workflow lets you choose <strong>Folder A</strong> and <strong>Folder B</strong>
+    — which may live under different parents — pick files from each, and render a side-by-side
+    overlay. The combined comparison data can be exported to CSV.</p>
+
+    <!-- ========================================================= -->
+    <h2 id="nxrefine-slice-viewer">NxRefine Slice Viewer</h2>
+    <p>The NxRefine Analysis page renders 2D slices through the 3D reciprocal-space volumes produced
+    by NxRefine. It is organized into tabs:</p>
+    <table class="docs">
+      <thead><tr><th>Tab</th><th>What it does</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Single File</strong></td><td>View slices from one <code>.nxs</code> file at chosen L / K / H values.</td></tr>
+        <tr><td><strong>Compare Two</strong></td><td>Side-by-side slices from files A and B.</td></tr>
+        <tr><td><strong>Compare Multiple</strong></td><td>Display slices from up to four files at once.</td></tr>
+        <tr><td><strong>Thin-Film</strong></td><td>Fast 2D slab extraction with rotation, scaling and explicit axis ranges.</td></tr>
+      </tbody>
+    </table>
+    <h3>Shared slice controls</h3>
+    <ul>
+      <li><strong>Colormap</strong> selection (e.g. <code>inferno</code>, <code>viridis</code>).</li>
+      <li><strong>vmin / vmax</strong> intensity limits, or percentile-based autoscale.</li>
+      <li><strong>Skew angle</strong> input to override the default per-axis skew.</li>
+      <li>Toggle the <strong>reciprocal-lattice grid overlay</strong> on or off.</li>
+      <li>A <strong>⬇ PNG</strong> download button on every plot.</li>
+    </ul>
+    <h3>Thin-Film tab</h3>
+    <p>The thin-film tab is tuned for speed on slab geometries. Choose which axis to fix
+    (<strong>Ql</strong>, <strong>Qk</strong>, or <strong>Qh</strong>) to view the perpendicular
+    2D plane, pick a display mode (<strong>linear</strong>, <strong>log</strong>, or
+    <strong>sqrt</strong> intensity), and set explicit X / Y axis ranges. Each slice shows its
+    elapsed render time.</p>
+    <div class="admonition note">
+      <div class="adm-title">📓 Axis naming</div>
+      <p>Throughout the slice and linecut tools, the two in-plane axes are labelled
+      <code>Qh</code>, <code>Qk</code>, and <code>Ql</code> in reciprocal-lattice units (r.l.u.),
+      and the fixed axis is reported alongside its value.</p>
+    </div>
+
+    <!-- ========================================================= -->
+    <h2 id="linecut-order-parameter">1D Linecut &amp; Order Parameter</h2>
+    <p>This is the heart of a temperature-dependent study: extract a 1D intensity profile along an
+    arbitrary line through a slice, fit the peak, and follow how it evolves with temperature.</p>
+    <h3>Drawing a linecut</h3>
+    <ol class="steps">
+      <li>Choose a <code>.nxs</code> file, the slice <strong>axis</strong> (L, K, or H), and the
+      slice <strong>value</strong>.</li>
+      <li>Define the cut by its start <code>(X₁, Y₁)</code> and end <code>(X₂, Y₂)</code> points in
+      r.l.u., and the number of sample points along the cut.</li>
+      <li>The app returns an overlay image showing the cut path on the slice, plus the extracted
+      1D intensity profile (log scale).</li>
+      <li>Export the profile as CSV with <strong>distance (r.l.u.)</strong> and
+      <strong>intensity</strong> columns.</li>
+    </ol>
+    <h3>Multi-temperature order-parameter fitting</h3>
+    <p>When you provide a temperature series, the app extracts the same linecut from every file and
+    fits each profile with a <strong>Gaussian + linear</strong> model (peak on a sloping
+    background). From the fits it derives, for each temperature:</p>
+    <ul>
+      <li>Peak <strong>height</strong> and integrated <strong>area</strong> (an order-parameter proxy),</li>
+      <li><strong>FWHM</strong> (peak width), and the correlation length <strong>ξ</strong> inferred from it,</li>
+      <li>Fitted peak position.</li>
+    </ul>
+    <p>It then fits the order parameter versus temperature to a <strong>power law</strong> to
+    estimate the critical temperature <em>T<sub>c</sub></em> and the associated critical behaviour.
+    The results appear as a multi-panel plot — order parameter, correlation length, peak area and
+    peak height versus temperature — together with a normalized temperature-vs-Q heatmap and a
+    fit-parameter table. Each component (linecut profile, fit table, heatmap, power-law fit) can be
+    exported to CSV.</p>
+    <div class="admonition tip">
+      <div class="adm-title">💡 Next step</div>
+      <p>Once the order-parameter fit looks good, generate the
+      <a href="publication-report.html">Publication Report</a> to bundle all of these panels into a
+      single, polished 5-page PDF.</p>
+    </div>
+
+    <!-- ========================================================= -->
+    <h2 id="lattice-analysis">Lattice Analysis</h2>
+    <p>The lattice tool tracks lattice parameters and peak positions across a temperature series.
+    By following how a Bragg peak's position shifts with temperature, it reports the corresponding
+    change in lattice spacing — useful for detecting structural transitions and thermal expansion.
+    As with the other tools, results can be exported to CSV for further analysis.</p>
+
+    <!-- ========================================================= -->
+    <h2 id="pyfai-integration">pyFAI Integration</h2>
+    <p>The pyFAI page performs azimuthal integration of raw detector images (Pilatus 6M) using a
+    <code>.poni</code> calibration file and an optional mask.</p>
+    <table class="docs">
+      <thead><tr><th>Mode</th><th>Description</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Single image</strong></td><td>Integrate one detector frame and view 1D <code>I(Q)</code> and 2D <code>I(2θ, χ)</code> (cake) plots.</td></tr>
+        <tr><td><strong>Batch folder</strong></td><td>Run the same integration over every image in a folder and collect the results, with a per-file log.</td></tr>
+        <tr><td><strong>Height batch</strong></td><td>Preview-only height-scan viewer: raw frame plus 1D Q integration shown one image at a time (no files saved).</td></tr>
+      </tbody>
+    </table>
+    <p>A file browser lets you pick <code>.cbf</code> / <code>.tif</code> / <code>.edf</code> images,
+    the <code>.poni</code> calibration file, and a mask file. Output plots are rendered with Plotly,
+    and the height-scan viewer fetches integrations on demand for fast browsing through a series.</p>
+
+    <!-- ========================================================= -->
+    <h2 id="sample-search">Sample Search</h2>
+    <p>Sample Search helps you locate samples and scans across the experiment directory tree without
+    manually navigating folders. Enter a query to find matching samples or datasets and jump
+    straight to the relevant data, which you can then open in the analysis tools above.</p>
+
+    <h2>Exporting results</h2>
+    <p>Every analysis tool exposes its data so nothing is locked inside the app:</p>
+    <ul>
+      <li><strong>CSV exports</strong> for powder averages, temperature overlays, comparisons,
+      linecut profiles, fit tables, heatmaps, and power-law fits.</li>
+      <li><strong>PNG downloads</strong> on each rendered slice and plot.</li>
+      <li>A complete <strong>multi-page PDF report</strong> for order-parameter studies.</li>
+    </ul>
+
+    <div class="page-nav">
+      <a class="prev" href="getting-started.html">
+        <div class="pn-dir">Previous</div>
+        <div class="pn-title">← Installation &amp; Setup</div>
+      </a>
+      <a class="next" href="publication-report.html">
+        <div class="pn-dir">Next</div>
+        <div class="pn-title">Publication Report →</div>
+      </a>
+    </div>
+
+    <div class="doc-footer">CHESS ID4B / QM2 Data Analysis App documentation.</div>
+  </main>
+
+  <aside class="toc" id="toc"><div class="toc-title">On this page</div></aside>
+</div>
+
+<script src="assets/search-index.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

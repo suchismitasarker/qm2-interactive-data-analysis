@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Installation &amp; Setup — QM2 (ID4B) Data Analysis App</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+
+<header class="site-header">
+  <button class="menu-toggle" id="menuToggle" aria-label="Toggle navigation">☰</button>
+  <a class="brand" href="index.html">
+    <span class="brand-mark">⬡</span>
+    <span>CHESS&nbsp;ID4B&nbsp;·&nbsp;QM2 <span class="brand-sub">Data Analysis App</span></span>
+  </a>
+  <div class="header-spacer"></div>
+  <div class="doc-search">
+    <input type="text" id="searchInput" placeholder="Search the docs…" autocomplete="off" spellcheck="false">
+    <div class="search-results" id="searchResults"></div>
+  </div>
+  <a class="header-link" href="api-reference.html">Reference</a>
+  <button class="theme-toggle" id="themeToggle" aria-label="Toggle dark mode">🌙</button>
+</header>
+
+<div class="scrim"></div>
+
+<div class="layout">
+  <aside class="sidebar">
+    <span class="version-pill">Quantum Materials Beamline</span>
+    <nav class="nav-group">
+      <div class="nav-caption">Getting Started</div>
+      <ul>
+        <li><a href="index.html">Overview</a></li>
+        <li><a href="getting-started.html">Installation &amp; Setup</a></li>
+      </ul>
+    </nav>
+    <nav class="nav-group">
+      <div class="nav-caption">User Guide</div>
+      <ul>
+        <li><a href="user-guide.html">Feature Walkthrough</a>
+          <ul>
+            <li><a href="user-guide.html#powder-average">Powder Average</a></li>
+            <li><a href="user-guide.html#nxrefine-slice-viewer">NxRefine Slice Viewer</a></li>
+            <li><a href="user-guide.html#linecut-order-parameter">Linecut &amp; Order Parameter</a></li>
+            <li><a href="user-guide.html#lattice-analysis">Lattice Analysis</a></li>
+            <li><a href="user-guide.html#pyfai-integration">pyFAI Integration</a></li>
+            <li><a href="user-guide.html#sample-search">Sample Search</a></li>
+          </ul>
+        </li>
+        <li><a href="publication-report.html">Publication Report</a></li>
+      </ul>
+    </nav>
+    <nav class="nav-group">
+      <div class="nav-caption">Reference</div>
+      <ul>
+        <li><a href="api-reference.html">API / Routes</a></li>
+        <li><a href="deployment.html">Deployment &amp; Publishing</a></li>
+      </ul>
+    </nav>
+  </aside>
+
+  <main class="content">
+    <div class="breadcrumbs"><a href="index.html">Home</a> / Installation &amp; Setup</div>
+
+    <h1>Installation &amp; Setup</h1>
+    <p class="lede">Get the QM2 Data Analysis App running on a workstation that has access to the
+    CHESS experiment data directories.</p>
+
+    <h2>Requirements</h2>
+    <p>The app targets <strong>Python 3.9 or newer</strong> and relies on the standard
+    scientific-Python stack plus a few synchrotron-specific packages:</p>
+    <table class="docs">
+      <thead><tr><th>Package</th><th>Used for</th></tr></thead>
+      <tbody>
+        <tr><td><code>flask</code></td><td>The web server and request handling</td></tr>
+        <tr><td><code>numpy</code>, <code>scipy</code></td><td>Array math, rotation/zoom, interpolation</td></tr>
+        <tr><td><code>matplotlib</code></td><td>Slice/linecut rendering and the PDF report</td></tr>
+        <tr><td><code>lmfit</code></td><td>Gaussian + linear peak fitting</td></tr>
+        <tr><td><code>h5py</code>, <code>nexusformat</code></td><td>Reading NeXus / HDF5 <code>.nxs</code> volumes</td></tr>
+        <tr><td><code>nxs-analysis-tools</code></td><td>Reciprocal-space slice helpers (<code>plot_slice</code>)</td></tr>
+        <tr><td><code>fabio</code>, <code>pyFAI</code></td><td>Detector-image I/O and azimuthal integration</td></tr>
+        <tr><td><code>pandas</code></td><td>Tabular data handling and CSV export</td></tr>
+      </tbody>
+    </table>
+
+    <h2>Install dependencies</h2>
+    <span class="code-label">Terminal</span>
+    <pre><code>python3 -m venv venv
+source venv/bin/activate
+pip install --upgrade pip
+pip install flask numpy scipy matplotlib lmfit h5py \
+            nexusformat nxs-analysis-tools fabio pyFAI pandas</code></pre>
+
+    <div class="admonition note">
+      <div class="adm-title">📓 CHESS / CLASSE environments</div>
+      <p><code>nexusformat</code> and <code>nxs-analysis-tools</code> are often already available
+      through a conda environment or module on CLASSE analysis nodes. If so, activate that
+      environment first and install only <code>flask</code> (and, for production,
+      <code>gunicorn</code>) on top of it.</p>
+    </div>
+
+    <h2>Configuration</h2>
+    <p>Open <code>app_updated.py</code> and review the path constants near the top of the file.
+    These tell the app where to find experiment data and where to cache intermediate results:</p>
+    <span class="code-label">app_updated.py</span>
+    <pre><code># Root directory for experiment data (.nxs files, folder tree)
+ROOT = "/nfs/chess/id4baux/2026-1"
+
+# Root directory for raw detector images (used by pyFAI)
+PYFAI_IMG_ROOT = "/nfs/chess/id4b/2026-1"
+
+# Temporary cache directory for slice data
+CACHE_DIR = "/tmp/lslice_cache"
+
+# Max parallel workers for I/O
+MAX_IO_WORKERS = 4</code></pre>
+    <p>Update <code>ROOT</code> and <code>PYFAI_IMG_ROOT</code> to match the current experiment
+    cycle. The browser file pickers are sandboxed to these roots, so users cannot navigate
+    outside them.</p>
+
+    <div class="admonition warning">
+      <div class="adm-title">⚠️ NFS access required</div>
+      <p>The app reads data straight from the CHESS NFS mounts. It must run on a machine where
+      <code>ROOT</code> is reachable. Verify with <code>ls /nfs/chess/id4baux/2026-1</code>
+      before starting the server.</p>
+    </div>
+
+    <h2>Run the development server</h2>
+    <span class="code-label">Terminal</span>
+    <pre><code>python app_updated.py</code></pre>
+    <p>The server listens on all interfaces at port <strong>5000</strong>. Open a browser to:</p>
+    <pre><code>http://localhost:5000</code></pre>
+    <p>To change the port, edit the final line of <code>app_updated.py</code>:</p>
+    <pre><code>app.run(host="0.0.0.0", port=5000, debug=False, threaded=True)</code></pre>
+
+    <div class="admonition tip">
+      <div class="adm-title">💡 First request is slower</div>
+      <p>The first time a file is opened, the app reads HDF5 metadata from disk. Subsequent
+      requests reuse an in-process cache keyed by file path and modification time, so they are
+      much faster. If a <code>.nxs</code> file is overwritten, its modification time changes and
+      the cache reloads it automatically.</p>
+    </div>
+
+    <h2>Verify the installation</h2>
+    <ol class="steps">
+      <li>Start the server and confirm the welcome page loads at <code>http://localhost:5000</code>.</li>
+      <li>Open <strong>Powder Average</strong> and browse into an experiment folder — you should
+      see subfolders and <code>.nxs</code> files listed.</li>
+      <li>Open <strong>NxRefine Analysis</strong> and render a single slice to confirm NeXus
+      reading works end-to-end.</li>
+    </ol>
+    <p>For running the app as a managed service behind Nginx, see
+    <a href="deployment.html">Deployment &amp; Publishing</a>.</p>
+
+    <div class="page-nav">
+      <a class="prev" href="index.html">
+        <div class="pn-dir">Previous</div>
+        <div class="pn-title">← Overview</div>
+      </a>
+      <a class="next" href="user-guide.html">
+        <div class="pn-dir">Next</div>
+        <div class="pn-title">Feature Walkthrough →</div>
+      </a>
+    </div>
+
+    <div class="doc-footer">CHESS ID4B / QM2 Data Analysis App documentation.</div>
+  </main>
+
+  <aside class="toc" id="toc"><div class="toc-title">On this page</div></aside>
+</div>
+
+<script src="assets/search-index.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Deployment &amp; Publishing — QM2 (ID4B) Data Analysis App</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+
+<header class="site-header">
+  <button class="menu-toggle" id="menuToggle" aria-label="Toggle navigation">☰</button>
+  <a class="brand" href="index.html">
+    <span class="brand-mark">⬡</span>
+    <span>CHESS&nbsp;ID4B&nbsp;·&nbsp;QM2 <span class="brand-sub">Data Analysis App</span></span>
+  </a>
+  <div class="header-spacer"></div>
+  <div class="doc-search">
+    <input type="text" id="searchInput" placeholder="Search the docs…" autocomplete="off" spellcheck="false">
+    <div class="search-results" id="searchResults"></div>
+  </div>
+  <a class="header-link" href="api-reference.html">Reference</a>
+  <button class="theme-toggle" id="themeToggle" aria-label="Toggle dark mode">🌙</button>
+</header>
+
+<div class="scrim"></div>
+
+<div class="layout">
+  <aside class="sidebar">
+    <span class="version-pill">Quantum Materials Beamline</span>
+    <nav class="nav-group">
+      <div class="nav-caption">Getting Started</div>
+      <ul>
+        <li><a href="index.html">Overview</a></li>
+        <li><a href="getting-started.html">Installation &amp; Setup</a></li>
+      </ul>
+    </nav>
+    <nav class="nav-group">
+      <div class="nav-caption">User Guide</div>
+      <ul>
+        <li><a href="user-guide.html">Feature Walkthrough</a>
+          <ul>
+            <li><a href="user-guide.html#powder-average">Powder Average</a></li>
+            <li><a href="user-guide.html#nxrefine-slice-viewer">NxRefine Slice Viewer</a></li>
+            <li><a href="user-guide.html#linecut-order-parameter">Linecut &amp; Order Parameter</a></li>
+            <li><a href="user-guide.html#lattice-analysis">Lattice Analysis</a></li>
+            <li><a href="user-guide.html#pyfai-integration">pyFAI Integration</a></li>
+            <li><a href="user-guide.html#sample-search">Sample Search</a></li>
+          </ul>
+        </li>
+        <li><a href="publication-report.html">Publication Report</a></li>
+      </ul>
+    </nav>
+    <nav class="nav-group">
+      <div class="nav-caption">Reference</div>
+      <ul>
+        <li><a href="api-reference.html">API / Routes</a></li>
+        <li><a href="deployment.html">Deployment &amp; Publishing</a></li>
+      </ul>
+    </nav>
+  </aside>
+
+  <main class="content">
+    <div class="breadcrumbs"><a href="index.html">Home</a> / Deployment &amp; Publishing</div>
+
+    <h1>Deployment &amp; Publishing</h1>
+    <p class="lede">Run the app in production behind Gunicorn and Nginx, and publish this
+    documentation to GitHub Pages.</p>
+
+    <h2>Production deployment of the app</h2>
+    <p>For a beamline workstation or CLASSE analysis node, run the Flask app under
+    <strong>Gunicorn</strong> (WSGI server) behind <strong>Nginx</strong> (reverse proxy), managed by
+    <strong>systemd</strong>. The machine must have the CHESS NFS mounts that contain
+    <code>ROOT</code>.</p>
+
+    <h3>1 · Service account &amp; install</h3>
+    <span class="code-label">Terminal</span>
+    <pre><code>sudo useradd --system --no-create-home --shell /sbin/nologin qm2app
+sudo mkdir -p /opt/qm2app
+sudo chown qm2app:qm2app /opt/qm2app
+sudo cp app_updated.py gunicorn.conf.py requirements.txt /opt/qm2app/</code></pre>
+
+    <h3>2 · Virtual environment</h3>
+    <pre><code>cd /opt/qm2app
+sudo -u qm2app python3 -m venv venv
+sudo -u qm2app venv/bin/pip install --upgrade pip
+sudo -u qm2app venv/bin/pip install -r requirements.txt</code></pre>
+
+    <h3>3 · Runtime directories</h3>
+    <pre><code>sudo mkdir -p /var/log/qm2app /run/qm2app /tmp/lslice_cache
+sudo chown qm2app:qm2app /var/log/qm2app /run/qm2app /tmp/lslice_cache</code></pre>
+
+    <h3>4 · Test, then enable the service</h3>
+    <pre><code># Test Gunicorn manually first
+cd /opt/qm2app
+sudo -u qm2app venv/bin/gunicorn -c gunicorn.conf.py app_updated:app
+
+# Then install the systemd unit
+sudo cp qm2app.service /etc/systemd/system/
+sudo systemctl daemon-reload
+sudo systemctl enable --now qm2app
+sudo systemctl status qm2app</code></pre>
+
+    <h3>5 · Nginx reverse proxy</h3>
+    <pre><code>sudo cp nginx_qm2app.conf /etc/nginx/sites-available/qm2app
+sudo ln -s /etc/nginx/sites-available/qm2app /etc/nginx/sites-enabled/qm2app
+sudo nginx -t && sudo systemctl reload nginx</code></pre>
+
+    <div class="admonition warning">
+      <div class="adm-title">⚠️ Port exposure</div>
+      <p>Gunicorn listens on <code>127.0.0.1:5000</code> and should <strong>not</strong> be exposed
+      externally. Open only ports <strong>80</strong> and <strong>443</strong> on the firewall and
+      let Nginx terminate TLS.</p>
+    </div>
+
+    <h3>Updating the running app</h3>
+    <pre><code>sudo cp app_updated.py /opt/qm2app/app_updated.py
+sudo systemctl reload qm2app   # graceful reload, no downtime</code></pre>
+
+    <h3>Troubleshooting</h3>
+    <table class="docs">
+      <thead><tr><th>Symptom</th><th>Likely cause &amp; fix</th></tr></thead>
+      <tbody>
+        <tr><td>502 Bad Gateway</td><td>Gunicorn not running — check <code>systemctl status qm2app</code>.</td></tr>
+        <tr><td>NFS files not found</td><td>Service user lacks read access — add it to the data group.</td></tr>
+        <tr><td>Slow first request</td><td>Normal — HDF5 metadata is read on first access, then cached.</td></tr>
+        <tr><td>Timeout on large slices</td><td>Raise <code>timeout</code> in <code>gunicorn.conf.py</code> and <code>proxy_read_timeout</code> in Nginx.</td></tr>
+      </tbody>
+    </table>
+
+    <!-- ========================================================= -->
+    <h2 id="publishing-these-docs">Publishing these docs to GitHub Pages</h2>
+    <p>This documentation is a self-contained static site (plain HTML, CSS, and JavaScript — no build
+    step), so GitHub Pages can serve it directly. The pages are designed to live in the
+    <code>CHESS-ID4B-QM2</code> repository.</p>
+
+    <h3>Option A — serve from a <code>/docs</code> folder</h3>
+    <ol class="steps">
+      <li>Commit the <code>docs/</code> folder (this site) to the default branch of your repository.</li>
+      <li>In the repo, open <strong>Settings → Pages</strong>.</li>
+      <li>Under <strong>Build and deployment</strong>, set <em>Source</em> to
+      <strong>Deploy from a branch</strong>, choose your branch, and set the folder to
+      <code>/docs</code>.</li>
+      <li>Save. After a minute the site is live at
+      <code>https://&lt;user&gt;.github.io/CHESS-ID4B-QM2/</code>.</li>
+    </ol>
+
+    <h3>Option B — serve from the repo root</h3>
+    <p>If you prefer the docs at the repository root, move the contents of <code>docs/</code> to the
+    top level and set the Pages folder to <code>/ (root)</code>.</p>
+
+    <div class="admonition note">
+      <div class="adm-title">📓 The <code>.nojekyll</code> file</div>
+      <p>The site ships with an empty <code>.nojekyll</code> file. This tells GitHub Pages to serve
+      the files as-is and skip Jekyll processing, which avoids any issues with asset folders. Keep
+      it alongside <code>index.html</code>.</p>
+    </div>
+
+    <div class="admonition tip">
+      <div class="adm-title">💡 Quick local preview</div>
+      <p>Preview the site before publishing by serving the folder locally:</p>
+      <pre><code>cd docs
+python3 -m http.server 8000
+# open http://localhost:8000</code></pre>
+    </div>
+
+    <h3>Relative links</h3>
+    <p>All internal links and asset references are relative (e.g. <code>assets/style.css</code>,
+    <code>user-guide.html</code>), so the site works whether it is served from a project subpath
+    (<code>/CHESS-ID4B-QM2/</code>), the domain root, or a local folder — no base-URL configuration
+    is needed.</p>
+
+    <div class="page-nav">
+      <a class="prev" href="api-reference.html">
+        <div class="pn-dir">Previous</div>
+        <div class="pn-title">← API / Routes</div>
+      </a>
+      <span></span>
+    </div>
+
+    <div class="doc-footer">CHESS ID4B / QM2 Data Analysis App documentation.</div>
+  </main>
+
+  <aside class="toc" id="toc"><div class="toc-title">On this page</div></aside>
+</div>
+
+<script src="assets/search-index.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>
